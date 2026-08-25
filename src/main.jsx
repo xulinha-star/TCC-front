@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles.css";
-import App from "./App.jsx";
+import App from "./pages/telas/App.jsx";
+import "./pages/telas/style.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
