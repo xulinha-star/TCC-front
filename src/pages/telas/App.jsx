@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import moniLogo from "../../assets/logo normal.png";
 
 const medications = [
   {
@@ -68,8 +69,11 @@ const nav = [
 function Logo() {
   return (
     <div className="logo" aria-label="MONI">
-      <span className="logo-mark">m</span>
-      <span>moni</span>
+      <img
+        className="logo-image"
+        src={moniLogo}
+        alt="MONI — Monitoramento Online de Idosos"
+      />
     </div>
   );
 }
