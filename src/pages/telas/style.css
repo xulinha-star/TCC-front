@@ -1404,3 +1404,39 @@ dd {
     width: 100%;
   }
 }
+
+/* Integração com o back-end */
+.profile > div:nth-child(2) {
+  min-width: 0;
+}
+.profile small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile > button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.form-error {
+  color: #bd4747;
+  background: #fbe8e8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.form-success {
+  color: #27805a;
+  background: #e5f5ed;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.elder-select {
+  padding: 8px 10px;
+  font-size: 13px;
+}

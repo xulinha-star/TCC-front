@@ -1,29 +1,54 @@
-import { Badge, Card, PageTitle } from "../components/ui.jsx";
+import { useState } from "react";
+import { api } from "../../../services/api.js";
+import { useApi } from "../../../services/useApi.js";
+import { hora } from "../format.js";
+import { Badge, Card, ElderAvatar, PageTitle, Status } from "../components/ui.jsx";
+import { ElderModal } from "./Elders.jsx";
 
-export function Health() {
+export function Health({ user, elder, reloadElders }) {
+  const [modal, setModal] = useState(false);
+  const { data: idoso, loading, error, reload } = useApi(() => api.idosos.buscar(elder.id), [elder.id]);
+
+  const imc = idoso?.peso && idoso?.altura ? (idoso.peso / idoso.altura ** 2).toFixed(1) : null;
+  const condicoes = (idoso?.doenca || "").split(/,| e /).map((item) => item.trim()).filter(Boolean);
+
+  const saved = async () => {
+    await Promise.all([reload(), reloadElders()]);
+  };
+
   return (
     <>
-      <PageTitle title="Informações de saúde" subtitle="Dados importantes para o acompanhamento da Dona Maria." action={<button className="primary">+ Adicionar informação</button>} />
-      <div className="health-grid">
-        <Card>
-          <h2>Resumo do perfil</h2>
-          <div className="health-photo-row"><div className="elder-photo large">MC</div><div><strong>Maria da Silva Costa</strong><p>78 anos · Tipo sanguíneo O+</p></div></div>
-          <hr />
-          <dl><dt>Alergias</dt><dd>Penicilina</dd><dt>Contato de emergência</dt><dd>João Costa · (11) 99999-9999</dd><dt>Plano de saúde</dt><dd>Particular</dd></dl>
-          <button className="outline wide">Editar informações</button>
-        </Card>
-        <div>
+      <PageTitle title="Informações de saúde" subtitle={`Dados importantes para o acompanhamento de ${elder.nome}.`} action={<button className="primary" onClick={() => setModal(true)}>Editar informações</button>} />
+      {loading || error ? <Status loading={loading} error={error} onRetry={reload} /> : (
+        <div className="health-grid">
           <Card>
-            <div className="section-heading"><div><h2>Condições de saúde</h2><p>Condições acompanhadas</p></div><button className="text-button">Editar</button></div>
-            <div className="health-tags"><Badge kind="danger">Hipertensão</Badge><Badge kind="warning">Diabetes tipo 2</Badge></div>
+            <h2>Resumo do perfil</h2>
+            <div className="health-photo-row"><ElderAvatar elder={idoso} large /><div><strong>{idoso.nome}</strong><p>{idoso.idade} anos</p></div></div>
+            <hr />
+            <dl>
+              <dt>Peso</dt><dd>{idoso.peso ? `${idoso.peso} kg` : "Não informado"}</dd>
+              <dt>Altura</dt><dd>{idoso.altura ? `${idoso.altura} m` : "Não informado"}</dd>
+              <dt>IMC</dt><dd>{imc ?? "—"}</dd>
+            </dl>
+            <button className="outline wide" onClick={() => setModal(true)}>Editar informações</button>
           </Card>
-          <Card>
-            <div className="section-heading"><div><h2>Observações importantes</h2></div><button className="text-button">Editar</button></div>
-            <p className="note">Dona Maria possui boa autonomia. Em caso de tontura ou mal-estar após a administração, entrar em contato com o Dr. Ricardo Almeida.</p>
-            <small>Atualizado em 12 de agosto de 2026</small>
-          </Card>
+          <div>
+            <Card>
+              <div className="section-heading"><div><h2>Condições de saúde</h2><p>Condições acompanhadas</p></div><button className="text-button" onClick={() => setModal(true)}>Editar</button></div>
+              <div className="health-tags">
+                {condicoes.length ? condicoes.map((cond, index) => <Badge key={cond} kind={index % 2 ? "warning" : "danger"}>{cond}</Badge>) : <p className="muted">Nenhuma condição informada.</p>}
+              </div>
+            </Card>
+            <Card>
+              <div className="section-heading"><div><h2>Medicamentos em uso</h2></div></div>
+              {idoso.medicamentos.length ? (
+                <ul>{idoso.medicamentos.map((med) => <li key={med.id}>{hora(med.horario)} · {med.nome} {med.dosagem}</li>)}</ul>
+              ) : <p className="note">Nenhum medicamento cadastrado.</p>}
+            </Card>
+          </div>
         </div>
-      </div>
+      )}
+      {modal && idoso && <ElderModal user={user} elder={idoso} close={() => setModal(false)} onSaved={saved} />}
     </>
   );
 }

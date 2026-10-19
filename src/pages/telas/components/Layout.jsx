@@ -1,7 +1,8 @@
 import { nav } from "../data.js";
 import { Logo } from "./Logo.jsx";
+import { iniciais } from "../format.js";
 
-export function Shell({ page, setPage, children, unread }) {
+export function Shell({ page, setPage, children, unread, user, onLogout }) {
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -19,9 +20,9 @@ export function Shell({ page, setPage, children, unread }) {
           <button><span>?</span>Ajuda</button>
           <button><span>⚙</span>Configurações</button>
           <div className="profile">
-            <div className="avatar">AC</div>
-            <div><strong>Ana Costa</strong><small>Cuidadora</small></div>
-            <span>⌄</span>
+            <div className="avatar">{iniciais(user?.nome)}</div>
+            <div><strong>{user?.nome}</strong><small>{user?.email}</small></div>
+            <button onClick={onLogout} title="Sair" aria-label="Sair">⎋</button>
           </div>
         </div>
       </aside>
@@ -35,7 +36,7 @@ export function Shell({ page, setPage, children, unread }) {
             <button className="bell" onClick={() => setPage("alerts")} aria-label="Ver alertas">
               ♧{unread > 0 && <b>{unread}</b>}
             </button>
-            <div className="avatar small">AC</div>
+            <div className="avatar small">{iniciais(user?.nome)}</div>
           </div>
         </header>
         {children}
