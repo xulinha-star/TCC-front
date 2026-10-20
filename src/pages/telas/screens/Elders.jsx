@@ -78,6 +78,17 @@ export function Elders({ user, elder, elders, setPage, selectElder, reloadElders
     selectElder(id);
   };
 
+  const remove = async (idoso) => {
+    if (!confirm(`Excluir ${idoso.nome}?\n\nO perfil, os medicamentos, os horários e os alertas dele(a) também serão apagados. Essa ação não pode ser desfeita.`)) return;
+    try {
+      // O back apaga tudo junto (alertas, horários, medicamentos e o perfil)
+      await api.idosos.deletar(idoso.id);
+      await reloadElders();
+    } catch (err) {
+      alert(`Não foi possível excluir ${idoso.nome}: ${err.message}`);
+    }
+  };
+
   return (
     <>
       <PageTitle title="Idosos" subtitle={elders.length ? "Gerencie os perfis das pessoas monitoradas." : "Cadastre a primeira pessoa que você acompanha."} action={<button className="primary" onClick={() => setModal(true)}>+ Adicionar idoso</button>} />
@@ -85,6 +96,11 @@ export function Elders({ user, elder, elders, setPage, selectElder, reloadElders
       <div className="elder-grid">
         {lista.map((idoso) => (
           <Card className="elder-card" key={idoso.id}>
+            <button className="elder-delete" title="Excluir idoso" aria-label={`Excluir ${idoso.nome}`} onClick={() => remove(idoso)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" />
+              </svg>
+            </button>
             <div className="elder-card-top"><ElderAvatar elder={idoso} large /><Badge kind={idoso.id === elder?.id ? "success" : "neutral"}>{idoso.id === elder?.id ? "● Selecionado" : "Monitorado"}</Badge></div>
             <h2>{idoso.nome}</h2><p>{idoso.idade} anos</p><hr />
             <div className="elder-details">

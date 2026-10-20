@@ -11,6 +11,8 @@ import { Dispenser } from "./screens/Dispenser.jsx";
 import { History } from "./screens/History.jsx";
 import { Alerts } from "./screens/Alerts.jsx";
 import { Health } from "./screens/Health.jsx";
+import { Settings } from "./screens/Settings.jsx";
+import { Help } from "./screens/Help.jsx";
 import { Status } from "./components/ui.jsx";
 
 const lerStorage = (chave, padrao) => {
@@ -30,6 +32,28 @@ export default function App() {
   const [error, setError] = useState("");
   const [rawAlerts, setRawAlerts] = useState([]);
   const [dismissed, setDismissed] = useState(() => lerStorage("moni:alertasLidos", []));
+  const [theme, setTheme] = useState(() => lerStorage("moni:tema", "light"));
+
+  // Modo claro / escuro: o CSS troca as cores pelo atributo data-theme do <html>
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("moni:tema", JSON.stringify(theme));
+  }, [theme]);
+
+  // Salva os dados novos do cuidador (depois de editar o perfil, por exemplo)
+  const updateUser = useCallback((dados) => {
+    setUser((atual) => {
+      const novo = { ...atual, ...dados };
+      if (localStorage.getItem("moni:usuario")) localStorage.setItem("moni:usuario", JSON.stringify(novo));
+      return novo;
+    });
+  }, []);
+
+  // Busca telefone e foto do cuidador (o login só devolve id, nome e e-mail)
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) api.usuarios.buscar(userId).then(updateUser).catch(() => {});
+  }, [userId, updateUser]);
 
   // Idosos do usuário logado
   const loadElders = useCallback(async () => {
@@ -124,12 +148,16 @@ export default function App() {
     history: <History {...props} />,
     alerts: <Alerts alerts={alerts} dismiss={dismissAlerts} />,
     health: <Health {...props} reloadElders={loadElders} />,
+    settings: <Settings user={user} updateUser={updateUser} theme={theme} setTheme={setTheme} />,
+    help: <Help user={user} setPage={setPage} />,
   };
 
   // Telas que dependem de um idoso selecionado
-  const needsElder = !["elders", "alerts"].includes(page);
+  const needsElder = !["elders", "alerts", "settings", "help"].includes(page);
   let content = screens[page];
-  if (loadingElders || error) content = <Status loading={loadingElders} error={error} onRetry={loadElders} />;
+  // Configurações e Ajuda abrem mesmo se a lista de idosos falhar (ex.: servidor fora do ar)
+  if (page === "settings" || page === "help") content = screens[page];
+  else if (loadingElders || error) content = <Status loading={loadingElders} error={error} onRetry={loadElders} />;
   else if (needsElder && !elder) content = <Elders {...props} reloadElders={loadElders} />;
 
   return (

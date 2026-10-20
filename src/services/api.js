@@ -37,12 +37,20 @@ export const api = {
   login: (email, senha) => request("/login", { query: { email, senha } }).then((dados) => dados[0]),
   cadastrarUsuario: (dados) => request("/usuarios", { method: "POST", body: dados }),
 
+  usuarios: {
+    buscar: (id) => request(`/usuarios/${id}`),
+    // usu_senha é opcional: se não for enviada, o back mantém a senha atual
+    editar: (id, dados) => request(`/usuarios/${id}`, { method: "PATCH", body: dados }),
+    enviarFoto: (id, arquivo) => enviarImagem(`/usuarios/${id}/foto`, arquivo),
+  },
+
   idosos: {
     pesquisar: (nome) => request("/idosos/pesquisa", { query: { nome } }),
     buscar: (id) => request(`/idosos/${id}`),
     cadastrar: (dados) => request("/idosos", { method: "POST", body: dados }),
     editar: (id, dados) => request(`/idosos/${id}`, { method: "PATCH", body: dados }),
     enviarFoto: (id, arquivo) => enviarImagem(`/idosos/${id}/foto`, arquivo),
+    deletar: (id) => request(`/idosos/${id}`, { method: "DELETE" }),
   },
 
   medicamentos: {
@@ -65,5 +73,19 @@ export const api = {
 
   dispensadores: {
     listar: () => request("/dispensadores"),
+  },
+
+  suporte: {
+    listar: (usuario) => request("/suporte", { query: { usuario } }),
+    cadastrar: (dados) => request("/suporte", { method: "POST", body: dados }),
+  },
+
+  // Usado no diagnóstico da tela de Ajuda: só verifica se o servidor responde
+  ping: async () => {
+    try {
+      return (await fetch(API_URL)).ok;
+    } catch {
+      return false;
+    }
   },
 };

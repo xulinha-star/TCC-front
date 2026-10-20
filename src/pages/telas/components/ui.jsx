@@ -39,3 +39,13 @@ export function Status({ loading, error, onRetry }) {
   if (loading) return <p className="muted">Carregando...</p>;
   return null;
 }
+
+// Foto do cuidador (ou as iniciais, se ele ainda não enviou foto)
+export function UserAvatar({ user, className = "" }) {
+  const temFoto = user?.foto && !user.foto.endsWith("sem-foto.svg");
+  return (
+    <div className={`avatar ${className}`} style={temFoto ? { overflow: "hidden" } : undefined}>
+      {temFoto ? <img src={user.foto} alt={user.nome} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : iniciais(user?.nome)}
+    </div>
+  );
+}
