@@ -65,6 +65,8 @@ export const api = {
     // limit alto para trazer tudo de uma vez (a paginação do back é por página)
     pesquisar: (filtros = {}) => request("/agendamentos/pesquisa", { query: { limit: 1000, ...filtros } }),
     cadastrar: (dados) => request("/agendamentos", { method: "POST", body: dados }),
+    // O back apaga junto os alertas desse agendamento
+    deletar: (id) => request(`/agendamentos/${id}`, { method: "DELETE" }),
   },
 
   alertas: {

@@ -61,3 +61,33 @@ export const tipoAlerta = (gravidade = "") => {
   const g = gravidade.toLowerCase();
   return g.startsWith("alt") ? "danger" : g.startsWith("m") ? "warning" : "info";
 };
+
+// Dias da semana no mesmo formato do JavaScript (0 = domingo ... 6 = sábado)
+export const DIAS_SEMANA = [
+  { id: 1, curto: "Seg", nome: "Segunda" },
+  { id: 2, curto: "Ter", nome: "Terça" },
+  { id: 3, curto: "Qua", nome: "Quarta" },
+  { id: 4, curto: "Qui", nome: "Quinta" },
+  { id: 5, curto: "Sex", nome: "Sexta" },
+  { id: 6, curto: "Sáb", nome: "Sábado" },
+  { id: 0, curto: "Dom", nome: "Domingo" },
+];
+
+// Opções do select de dias na tela "Rotina e horários"
+export const OPCOES_DIAS = [
+  { value: "todos", label: "Todos os dias", dias: [0, 1, 2, 3, 4, 5, 6] },
+  { value: "semana", label: "Segunda a sexta", dias: [1, 2, 3, 4, 5] },
+  { value: "fimdesemana", label: "Sábado e domingo", dias: [0, 6] },
+  { value: "personalizado", label: "Escolher os dias...", dias: null },
+];
+
+// [1, 3, 5] -> "Seg, Qua, Sex"   |   null -> "Todos os dias"
+export const textoDias = (dias) => {
+  if (!dias || dias.length === 7) return "Todos os dias";
+  const opcao = OPCOES_DIAS.find((op) => op.dias && op.dias.length === dias.length && op.dias.every((d) => dias.includes(d)));
+  if (opcao) return opcao.label;
+  return DIAS_SEMANA.filter((dia) => dias.includes(dia.id)).map((dia) => dia.curto).join(", ");
+};
+
+// O agendamento vale para esse dia da semana?
+export const tomaNoDia = (agendamento, diaSemana) => !agendamento.dias || agendamento.dias.includes(diaSemana);

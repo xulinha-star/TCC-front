@@ -18,7 +18,7 @@ export function Health({ user, elder, reloadElders }) {
 
   return (
     <>
-      <PageTitle title="Informações de saúde" subtitle={`Dados importantes para o acompanhamento de ${elder.nome}.`} action={<button className="primary" onClick={() => setModal(true)}>Editar informações</button>} />
+      <PageTitle title="Informações de saúde" subtitle={`Dados importantes para o acompanhamento de ${elder.nome}.`} />
       {loading || error ? <Status loading={loading} error={error} onRetry={reload} /> : (
         <div className="health-grid">
           <Card>
@@ -34,7 +34,7 @@ export function Health({ user, elder, reloadElders }) {
           </Card>
           <div>
             <Card>
-              <div className="section-heading"><div><h2>Condições de saúde</h2><p>Condições acompanhadas</p></div><button className="text-button" onClick={() => setModal(true)}>Editar</button></div>
+              <div className="section-heading"><div><h2>Condições de saúde</h2><p>Condições acompanhadas</p></div></div>
               <div className="health-tags">
                 {condicoes.length ? condicoes.map((cond, index) => <Badge key={cond} kind={index % 2 ? "warning" : "danger"}>{cond}</Badge>) : <p className="muted">Nenhuma condição informada.</p>}
               </div>
